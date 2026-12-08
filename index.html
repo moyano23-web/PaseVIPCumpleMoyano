@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Mi Cumpleaños! - Registro VIP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para la celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- html2canvas para descargar el Pase VIP como imagen -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-pink-500 selection:text-white overflow-x-hidden">
+
+    <!-- Fondo decorativo con luces ambientales -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div id="ambient-glow-1" class="absolute -top-24 -left-24 w-96 h-96 rounded-full opacity-25 blur-3xl transition-colors duration-500" style="background-color: #ec4899;"></div>
+        <div id="ambient-glow-2" class="absolute top-1/2 -right-24 w-96 h-96 rounded-full opacity-20 blur-3xl transition-colors duration-500" style="background-color: #8b5cf6;"></div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <div class="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-12">
+        
+        <!-- Encabezado Festivo -->
+        <header class="text-center mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-sm font-medium text-pink-300 mb-4 shadow-lg">
+                <span>🎉</span>
+                <span>EDICIÓN LIMITADA • ACCESO EXCLUSIVO</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent mb-3">
+                ¡Nos vamos de Fiesta!
+            </h1>
+            <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">
+                Completa tus datos para preparar los juegos, la barra libre y generar tu <strong class="text-white">Pase VIP</strong> oficial para mi cumpleaños.
+            </p>
+
+            <!-- Navegación entre Vista de Invitado y Panel del Anfitrión -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <div class="inline-flex p-1.5 rounded-2xl bg-slate-900/90 border border-white/10 backdrop-blur-md shadow-xl">
+                    <button type="button" id="tab-guest-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-pink-600 text-white shadow-md cursor-pointer flex items-center gap-2">
+                        <span>🎟️</span>
+                        <span>Registro Invitado</span>
+                    </button>
+                    <button type="button" id="tab-host-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-white cursor-pointer flex items-center gap-2">
+                        <span id="host-lock-icon">🔒</span>
+                        <span>Panel Anfitrión</span>
+                        <span id="host-badge-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-white/10 text-pink-300 font-bold">0</span>
+                    </button>
+                </div>
+
+                <!-- Botón Público para Compartir Invitación -->
+                <button type="button" id="share-invite-btn" class="px-4 py-3 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-sm font-semibold transition-all shadow-lg cursor-pointer flex items-center gap-2">
+                    <span>📲</span>
+                    <span>Compartir Enlace</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VISTA 1: FORMULARIO E INVITACIÓN VIP -->
+        <div id="guest-view" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            
+            <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+            <div class="lg:col-span-7 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <form id="birthday-form" class="space-y-6">
+                    
+                    <!-- 1 y 2. Nombre y Apellidos -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="nombre" class="block text-sm font-medium text-slate-300 mb-1.5">Nombre *</label>
+                            <input type="text" id="nombre" name="nombre" required placeholder="Ej. Laura"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:border-transparent transition-all"
+                                style="--tw-ring-color: #ec4899;">
+                        </div>
+                        <div>
+                            <label for="apellidos" class="block text-sm font-medium text-slate-300 mb-1.5">Apellidos *</label>
+                            <input type="text" id="apellidos" name="apellidos" required placeholder="Ej. García Pérez"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:border-transparent transition-all"
+                                style="--tw-ring-color: #ec4899;">
+                        </div>
+                    </div>
+
+                    <!-- 3. Foto para juego interactivo -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">
+                            Foto para el juego interactivo 🎮 <span class="text-xs text-slate-400 font-normal">(Recomendada)</span>
+                        </label>
+                        <p class="text-xs text-slate-400 mb-3">Sube una foto divertida o un selfie para tu avatar en los minijuegos de la fiesta.</p>
+                        
+                        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-800/50 border border-dashed border-slate-600 hover:border-slate-400 transition-colors">
+                            <!-- Previsualización circular -->
+                            <div class="relative w-20 h-20 rounded-full overflow-hidden bg-slate-700 flex-shrink-0 border-2 border-white/20 shadow-inner flex items-center justify-center">
+                                <img id="form-avatar-preview" src="" alt="Vista previa" class="w-full h-full object-cover hidden">
+                                <span id="form-avatar-placeholder" class="text-3xl">📸</span>
+                            </div>
+                            
+                            <div class="flex-1 text-center sm:text-left">
+                                <label for="foto-input" class="cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-all">
+                                    <span>Seleccionar foto</span>
+                                    <input type="file" id="foto-input" accept="image/*" class="hidden">
+                                </label>
+                                <p id="file-name-display" class="text-xs text-slate-400 mt-1.5 truncate max-w-xs">JPG, PNG o GIF (Máx. 5MB)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Color Favorito (Paleta interactiva + Selector libre) -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Tu color favorito 🎨</label>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" data-color="#ec4899" data-name="Rosa Fucsia" class="color-swatch w-8 h-8 rounded-full bg-pink-500 ring-2 ring-offset-2 ring-offset-slate-900 ring-white transition-transform hover:scale-110 cursor-pointer" title="Rosa Fucsia"></button>
+                            <button type="button" data-color="#8b5cf6" data-name="Morado Neón" class="color-swatch w-8 h-8 rounded-full bg-violet-500 transition-transform hover:scale-110 cursor-pointer" title="Morado Neón"></button>
+                            <button type="button" data-color="#3b82f6" data-name="Azul Eléctrico" class="color-swatch w-8 h-8 rounded-full bg-blue-500 transition-transform hover:scale-110 cursor-pointer" title="Azul Eléctrico"></button>
+                            <button type="button" data-color="#06b6d4" data-name="Turquesa" class="color-swatch w-8 h-8 rounded-full bg-cyan-500 transition-transform hover:scale-110 cursor-pointer" title="Turquesa"></button>
+                            <button type="button" data-color="#10b981" data-name="Verde Esmeralda" class="color-swatch w-8 h-8 rounded-full bg-emerald-500 transition-transform hover:scale-110 cursor-pointer" title="Verde Esmeralda"></button>
+                            <button type="button" data-color="#eab308" data-name="Amarillo Dorado" class="color-swatch w-8 h-8 rounded-full bg-yellow-500 transition-transform hover:scale-110 cursor-pointer" title="Amarillo Dorado"></button>
+                            <button type="button" data-color="#f97316" data-name="Naranja Vibrante" class="color-swatch w-8 h-8 rounded-full bg-orange-500 transition-transform hover:scale-110 cursor-pointer" title="Naranja Vibrante"></button>
+                            <button type="button" data-color="#ef4444" data-name="Rojo Pasión" class="color-swatch w-8 h-8 rounded-full bg-red-500 transition-transform hover:scale-110 cursor-pointer" title="Rojo Pasión"></button>
+                            <button type="button" data-color="#1e293b" data-name="Negro Elegante" class="color-swatch w-8 h-8 rounded-full bg-slate-800 border border-slate-500 transition-transform hover:scale-110 cursor-pointer" title="Negro Elegante"></button>
+                            <button type="button" data-color="#f8fafc" data-name="Blanco Perla" class="color-swatch w-8 h-8 rounded-full bg-slate-50 border border-slate-400 transition-transform hover:scale-110 cursor-pointer" title="Blanco Perla"></button>
+                            
+                            <!-- Selector libre de color -->
+                            <div class="flex items-center gap-2 ml-auto bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700">
+                                <input type="color" id="color-picker" value="#ec4899" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" title="Elegir cualquier color">
+                                <span id="color-swatch-preview" class="w-3 h-3 rounded-full border border-white/30" style="background-color: #ec4899;"></span>
+                                <span id="color-label" class="text-xs font-semibold text-slate-200">Rosa Fucsia</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Mezcla / Refresco para el Alcohol Favorito -->
+                    <div>
+                        <label for="bebida" class="block text-sm font-medium text-slate-300 mb-1.5">Mezcla / refresco favorito para combinar 🥤 *</label>
+                        <div class="relative">
+                            <select id="bebida" name="bebida" required
+                                class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white focus:outline-none focus:ring-2 appearance-none transition-all cursor-pointer">
+                                <option value="" disabled selected>Elige tu refresco o mezcla estrella...</option>
+                                <option value="Coca-Cola">🥤 Coca-Cola</option>
+                                <option value="Coca-Cola Zero / Light">🖤 Coca-Cola Zero / Light</option>
+                                <option value="Fanta Naranja">🍊 Fanta Naranja</option>
+                                <option value="Fanta Limón">🍋 Fanta Limón</option>
+                                <option value="Sprite / 7Up">🫧 Sprite / 7Up</option>
+                                <option value="Tónica">🍸 Tónica</option>
+                                <option value="Zumo de Naranja">🧃 Zumo de Naranja</option>
+                                <option value="Zumo de Piña">🍍 Zumo de Piña</option>
+                                <option value="Zumo de Melocotón / Arándanos">🍑 Zumo de Melocotón / Arándanos</option>
+                                <option value="Bebida Energética (Red Bull / Monster)">⚡ Bebida Energética (Red Bull / Monster)</option>
+                                <option value="Agua con gas / Soda">💧 Agua con gas / Soda</option>
+                                <option value="Sin mezcla (Solo hielo)">🧊 Sin mezcla (Solo hielo)</option>
+                                <option value="Otra">✨ Otra mezcla (Escribir abajo...)</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+                                ▼
+                            </div>
+                        </div>
+                        <!-- Campo desplegable suave para opción personal -->
+                        <div id="bebida-otra-wrapper" class="overflow-hidden transition-all duration-300 max-h-0 opacity-0">
+                            <input type="text" id="bebida-otra" placeholder="Escribe tu mezcla o refresco favorito..."
+                                class="mt-3 w-full px-4 py-3 rounded-xl bg-slate-800/90 border border-pink-500/50 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        </div>
+                    </div>
+
+                    <!-- 6. Ciudad favorita para un viaje -->
+                    <div>
+                        <label for="ciudad" class="block text-sm font-medium text-slate-300 mb-1.5">Ciudad favorita para un viaje ✈️ *</label>
+                        <input type="text" id="ciudad" name="ciudad" required placeholder="Ej. Tokio, Nueva York, Roma, Madrid..."
+                            class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 transition-all">
+                    </div>
+
+                    <!-- Botón de Envío -->
+                    <div class="pt-2">
+                        <button type="submit" id="submit-btn"
+                            class="w-full py-4 px-6 rounded-2xl font-display font-bold text-lg text-white shadow-lg transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
+                            style="background-color: #ec4899; box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.5);">
+                            <span id="submit-btn-text">Confirmar Asistencia y Guardar Pase</span>
+                            <span id="submit-btn-icon">🚀</span>
+                        </button>
+                        <div class="mt-2.5 flex items-center justify-center gap-2 text-xs text-slate-400">
+                            <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span id="db-status-text">Sistema de registro activo y listo</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- COLUMNA DERECHA: VISTA PREVIA DEL PASE VIP EN TIEMPO REAL -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="w-full max-w-md">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vista previa en vivo</span>
+                        <span class="inline-flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Pase Activo
+                        </span>
+                    </div>
+
+                    <!-- TARJETA VIP (Capturable para descarga) -->
+                    <div id="vip-card" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border border-white/15 p-6 sm:p-7 shadow-2xl transition-all duration-300">
+                        
+                        <!-- Franja superior de color dinámico -->
+                        <div id="card-accent-bar" class="absolute top-0 left-0 right-0 h-2.5 transition-colors duration-300" style="background-color: #ec4899;"></div>
+                        
+                        <!-- Círculo decorativo de fondo -->
+                        <div id="card-bg-circle" class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full opacity-15 pointer-events-none transition-colors duration-300" style="background-color: #ec4899;"></div>
+
+                        <!-- Cabecera del Pase -->
+                        <div class="flex justify-between items-start gap-3 mb-6 pt-1">
+                            <div>
+                                <p class="text-[11px] font-bold tracking-widest uppercase text-slate-400 leading-normal">INVITADO OFICIAL</p>
+                                <h2 class="font-display text-2xl font-extrabold text-white tracking-tight leading-tight mt-0.5">VIP PARTY PASS</h2>
+                            </div>
+                            <div id="card-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-white shadow-sm transition-colors duration-300 leading-none flex items-center justify-center flex-shrink-0" style="background-color: #ec4899;">
+                                <span>#CUMPLE2026</span>
+                            </div>
+                        </div>
+
+                        <!-- Avatar y Nombre -->
+                        <div class="flex items-center gap-4 mb-6">
+                            <div id="card-avatar-ring" class="w-20 h-20 rounded-full p-1 transition-colors duration-300 flex-shrink-0" style="background-color: #ec4899;">
+                                <div class="w-full h-full rounded-full overflow-hidden bg-slate-800 flex items-center justify-center relative">
+                                    <img id="card-avatar-img" src="" alt="Avatar VIP" class="w-full h-full object-cover hidden">
+                                    <span id="card-avatar-emoji" class="text-4xl leading-none select-none">🥳</span>
+                                </div>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p id="card-nombre" class="font-display text-2xl font-bold text-white leading-snug break-words pb-0.5">Tu Nombre</p>
+                                <p id="card-apellidos" class="text-sm font-medium text-slate-300 leading-snug break-words mt-0.5">Tus Apellidos</p>
+                                <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-medium text-slate-200 leading-none">
+                                    <span class="leading-none">🎮</span>
+                                    <span class="leading-none">Jugador Listo</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detalles del Invitado (Grid) -->
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 leading-normal mb-1">🥤 Mezcla Estrella</p>
+                                <p id="card-bebida" class="text-sm font-bold text-white leading-snug break-words">Por elegir...</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 leading-normal mb-1">✈️ Destino Soñado</p>
+                                <p id="card-ciudad" class="text-sm font-bold text-white leading-snug break-words">Por elegir...</p>
+                            </div>
+                        </div>
+
+                        <!-- Dato explícito del Color Favorito en el Pase VIP -->
+                        <div class="mb-5 p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold leading-normal">🎨 Color Favorito</span>
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-white/15 shadow-sm leading-none">
+                                <span id="card-color-dot" class="w-3.5 h-3.5 rounded-full inline-block border border-white/40 flex-shrink-0" style="background-color: #ec4899;"></span>
+                                <span id="card-color-name" class="text-xs font-bold text-white leading-none">Rosa Fucsia</span>
+                            </div>
+                        </div>
+
+                        <!-- Pie del Ticket con Código de Barras Simulado -->
+                        <div class="pt-4 border-t border-dashed border-white/15 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 leading-normal">ACCESO VERIFICADO</p>
+                                <p class="text-xs font-medium text-slate-200 leading-normal mt-0.5">Juego Interactivo + Barra</p>
+                            </div>
+                            <!-- Código de barras decorativo SVG -->
+                            <div class="opacity-60 flex-shrink-0">
+                                <svg width="90" height="28" viewBox="0 0 90 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="0" width="3" height="28" fill="white"/>
+                                    <rect x="6" width="1" height="28" fill="white"/>
+                                    <rect x="10" width="4" height="28" fill="white"/>
+                                    <rect x="17" width="2" height="28" fill="white"/>
+                                    <rect x="22" width="1" height="28" fill="white"/>
+                                    <rect x="26" width="5" height="28" fill="white"/>
+                                    <rect x="34" width="2" height="28" fill="white"/>
+                                    <rect x="39" width="3" height="28" fill="white"/>
+                                    <rect x="45" width="1" height="28" fill="white"/>
+                                    <rect x="49" width="4" height="28" fill="white"/>
+                                    <rect x="56" width="2" height="28" fill="white"/>
+                                    <rect x="61" width="1" height="28" fill="white"/>
+                                    <rect x="65" width="3" height="28" fill="white"/>
+                                    <rect x="71" width="4" height="28" fill="white"/>
+                                    <rect x="78" width="2" height="28" fill="white"/>
+                                    <rect x="83" width="2" height="28" fill="white"/>
+                                    <rect x="87" width="3" height="28" fill="white"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción del Pase (Descarga y Copiar) -->
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <button type="button" id="download-btn"
+                            class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                            <span>📥</span>
+                            <span>Descargar Pase</span>
+                        </button>
+                        <button type="button" id="copy-btn"
+                            class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                            <span>📋</span>
+                            <span>Copiar Datos</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- VISTA 2: PANEL DEL ANFITRIÓN (CONTROL DE INSCRITOS) -->
+        <div id="host-view" class="hidden space-y-8">
+            
+            <!-- Barra Superior de Estadísticas -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <!-- Total Confirmados -->
+                <div class="bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-6 flex items-center gap-4 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center text-3xl flex-shrink-0">
+                        🥳
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Invitados Confirmados</p>
+                        <p id="stat-total-guests" class="font-display text-3xl font-extrabold text-white mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Bebida Estrella -->
+                <div class="bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-6 flex items-center gap-4 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl flex-shrink-0">
+                        🥤
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mezcla Más Pedida</p>
+                        <p id="stat-top-drink" class="font-display text-lg font-bold text-white truncate mt-0.5">Sin datos aún</p>
+                    </div>
+                </div>
+
+                <!-- Destino Top -->
+                <div class="bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-6 flex items-center gap-4 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-3xl flex-shrink-0">
+                        ✈️
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Destino Más Popular</p>
+                        <p id="stat-top-city" class="font-display text-lg font-bold text-white truncate mt-0.5">Sin datos aún</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desglose Rápido de Bebidas y Acciones -->
+            <div class="bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-white flex items-center gap-2">
+                            <span>📋</span>
+                            <span>Lista Oficial de Invitados</span>
+                        </h2>
+                        <p class="text-sm text-slate-400 mt-1">Control de respuestas, avatares para el juego y conexión con Google Sheets.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" id="sheets-config-btn"
+                            class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors shadow-lg cursor-pointer">
+                            <span>📗</span>
+                            <span id="sheets-btn-label">Conectar Google Sheets</span>
+                        </button>
+                        <button type="button" id="change-pin-btn"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer">
+                            <span>🔑</span>
+                            <span>Cambiar PIN</span>
+                        </button>
+                        <button type="button" id="export-csv-btn"
+                            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors shadow-lg cursor-pointer">
+                            <span>📊</span>
+                            <span>Descargar Excel (.csv)</span>
+                        </button>
+                        <button type="button" id="download-all-photos-btn"
+                            class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors shadow-lg cursor-pointer">
+                            <span>🖼️</span>
+                            <span>Descargar Fotos Juego</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resumen de conteo de mezclas para la compra -->
+                <div id="drinks-summary-bar" class="py-4 border-b border-white/10 hidden">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Resumen rápido para comprar refrescos / mezclas:</p>
+                    <div id="drinks-pills-container" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="guests-empty-state" class="py-12 text-center">
+                    <span class="text-5xl block mb-3">🎈</span>
+                    <h3 class="font-display text-xl font-bold text-white mb-1">Aún no hay invitados registrados</h3>
+                    <p class="text-sm text-slate-400">Conecta tu hoja de Google Sheets arriba para recibir en tu Excel todas las confirmaciones de tus amigos desde cualquier móvil.</p>
+                </div>
+
+                <!-- Tarjetas de Invitados -->
+                <div id="guests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal / Notificación Flotante (Toast) -->
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl bg-slate-800 border border-white/15 text-white text-sm font-medium shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <span id="toast-icon">✅</span>
+        <span id="toast-text">Mensaje de notificación</span>
+    </div>
+
+    <!-- Modal de Confirmación Exitosa -->
+    <div id="success-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                🎉
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white mb-2">¡Asistencia Confirmada!</h3>
+            <p class="text-slate-300 text-sm mb-4">
+                ¡Genial, <strong id="modal-guest-name" class="text-white">Invitado</strong>! Tus datos y tu foto para el juego ya están guardados.
+            </p>
+            <!-- Resumen visual de confirmación -->
+            <div class="mb-6 p-3.5 rounded-2xl bg-slate-800/80 border border-white/10 text-left text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">🎨 Color favorito:</span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-white">
+                        <span id="modal-color-dot" class="w-3 h-3 rounded-full border border-white/30" style="background-color: #ec4899;"></span>
+                        <span id="modal-color-name">Rosa Fucsia</span>
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">🥤 Mezcla elegida:</span>
+                    <span id="modal-drink-name" class="font-semibold text-white truncate max-w-[180px]">-</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">✈️ Destino soñado:</span>
+                    <span id="modal-city-name" class="font-semibold text-white truncate max-w-[180px]">-</span>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" id="modal-download-btn" class="flex-1 py-3 px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-semibold text-sm transition-colors cursor-pointer">
+                    📥 Guardar Pase VIP
+                </button>
+                <a id="modal-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5">
+                    <span>💬</span>
+                    <span>Avisar por WhatsApp</span>
+                </a>
+            </div>
+            <button type="button" id="modal-close-btn" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer">
+                Cerrar ventana
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Acceso PIN al Panel del Anfitrión -->
+    <div id="pin-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                🔒
+            </div>
+            <h3 id="pin-modal-title" class="font-display text-xl font-bold text-white mb-1">Acceso Panel Anfitrión</h3>
+            <p id="pin-modal-desc" class="text-slate-400 text-xs mb-5">Introduce el PIN de administrador (por defecto: <strong class="text-slate-200">2323</strong>)</p>
+            
+            <form id="pin-form" class="space-y-4">
+                <input type="password" id="pin-input" inputmode="numeric" maxlength="8" required placeholder="••••"
+                    class="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-pink-500">
+                <div class="flex gap-3">
+                    <button type="button" id="pin-cancel-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="pin-submit-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-semibold text-sm transition-colors cursor-pointer">
+                        Entrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación para Eliminar Invitado -->
+    <div id="delete-confirm-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                🗑️
+            </div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">¿Eliminar registro?</h3>
+            <p class="text-slate-400 text-sm mb-6">
+                Vas a eliminar a <strong id="delete-guest-name" class="text-white">este invitado</strong> de la lista local.
+            </p>
+            <div class="flex gap-3">
+                <button type="button" id="cancel-delete-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm transition-colors cursor-pointer">
+                    Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Compartir Enlace Público -->
+    <div id="share-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                📲
+            </div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Compartir Invitación</h3>
+            <p class="text-slate-400 text-xs mb-4">Copia el enlace público o envíalo directamente por WhatsApp a tus invitados.</p>
+            
+            <div class="flex items-center gap-2 mb-4">
+                <input type="text" id="public-url-input" readonly
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-200 focus:outline-none">
+                <button type="button" id="copy-link-btn" class="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-semibold flex-shrink-0 cursor-pointer">
+                    Copiar
+                </button>
+            </div>
+
+            <div class="flex gap-3">
+                <a id="whatsapp-share-link" href="#" target="_blank" rel="noopener noreferrer"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+                    <span>💬</span>
+                    <span>WhatsApp</span>
+                </a>
+                <button type="button" id="close-share-modal-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors cursor-pointer">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Conexión Automática con Google Sheets (Excel Online) -->
+    <div id="sheets-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-lg w-full p-6 sm:p-7 text-left shadow-2xl my-8">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-500/20 text-teal-400 flex items-center justify-center text-2xl">
+                        📗
+                    </div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-white">Conectar con Google Sheets</h3>
+                        <p class="text-xs text-slate-400">Guarda cada confirmación automáticamente en tu Excel online</p>
+                    </div>
+                </div>
+                <button type="button" id="close-sheets-modal-x" class="text-slate-400 hover:text-white text-xl cursor-pointer px-2">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-300 bg-slate-800/70 border border-white/10 rounded-2xl p-4 mb-4">
+                <p class="font-semibold text-white">Pasos rápidos (1 minuto):</p>
+                <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+                    <li>Abre una hoja nueva en <strong class="text-teal-300">sheets.google.com</strong>.</li>
+                    <li>Ve al menú superior <strong class="text-white">Extensiones → Apps Script</strong>.</li>
+                    <li>Borra lo que haya y pega este código:</li>
+                </ol>
+                <div>
+                    <pre id="apps-script-code" class="p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] overflow-x-auto border border-white/10 select-all">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Fecha", "Nombre", "Apellidos", "Color", "Mezcla", "Ciudad", "Foto"]);
+  }
+  sheet.appendRow([data.fecha, data.nombre, data.apellidos, data.color, data.mezcla, data.ciudad, data.foto]);
+  return ContentService.createTextOutput("OK");
+}</pre>
+                    <button type="button" id="copy-script-btn" class="mt-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer">
+                        📋 Copiar código script
+                    </button>
+                </div>
+                <ol start="4" class="list-decimal list-inside space-y-1 text-slate-300 pt-1">
+                    <li>Pulsa <strong class="text-white">Implementar → Nueva implementación → Aplicación web</strong>.</li>
+                    <li>En <em>Quién tiene acceso</em> elige <strong class="text-amber-300">Cualquier persona</strong>, autoriza y pega aquí la URL generada:</li>
+                </ol>
+            </div>
+
+            <form id="sheets-form" class="space-y-4">
+                <div>
+                    <label for="sheets-webhook-input" class="block text-xs font-semibold text-slate-300 mb-1.5">URL de la Aplicación Web de Google Sheets</label>
+                    <input type="url" id="sheets-webhook-input" placeholder="https://script.google.com/macros/s/..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+
+                <div class="flex flex-wrap gap-2.5">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm transition-colors cursor-pointer">
+                        💾 Guardar Conexión
+                    </button>
+                    <button type="button" id="sync-all-to-sheets-btn" class="py-2.5 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 font-semibold text-xs transition-colors cursor-pointer">
+                        📤 Enviar actuales a Sheets
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURACIÓN Y REFERENCIAS AL DOM
+        // =========================================================================
+        const STORAGE_GUESTS_KEY = 'cumpleanos_vip_invitados_v1';
+        const STORAGE_PIN_KEY = 'cumpleanos_vip_admin_pin_v1';
+        const STORAGE_SHEETS_KEY = 'cumpleanos_vip_sheets_url_v1';
+
+        // Puedes pegar aquí directamente tu URL de Google Apps Script si quieres que venga fijada de serie:
+        const DEFAULT_GOOGLE_SHEETS_URL = '';
+
+        let guestsDataList = [];
+        let compressedAvatarBase64 = '';
+        let guestIdToDelete = null;
+        let hostPin = localStorage.getItem(STORAGE_PIN_KEY) || '2323';
+        let isHostUnlocked = false;
+        let pinModalMode = 'unlock';
+        let googleSheetsWebhookUrl = localStorage.getItem(STORAGE_SHEETS_KEY) || DEFAULT_GOOGLE_SHEETS_URL;
+
+        let currentColor = '#ec4899';
+        let currentColorName = 'Rosa Fucsia';
+        let toastTimeout = null;
+
+        // Vistas y Pestañas
+        const guestView = document.getElementById('guest-view');
+        const hostView = document.getElementById('host-view');
+        const tabGuestBtn = document.getElementById('tab-guest-btn');
+        const tabHostBtn = document.getElementById('tab-host-btn');
+        const hostBadgeCount = document.getElementById('host-badge-count');
+
+        // Formulario e Inputs
+        const form = document.getElementById('birthday-form');
+        const nombreInput = document.getElementById('nombre');
+        const apellidosInput = document.getElementById('apellidos');
+        const fotoInput = document.getElementById('foto-input');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        const formAvatarPreview = document.getElementById('form-avatar-preview');
+        const formAvatarPlaceholder = document.getElementById('form-avatar-placeholder');
+        const colorSwatches = document.querySelectorAll('.color-swatch');
+        const colorPicker = document.getElementById('color-picker');
+        const colorSwatchPreview = document.getElementById('color-swatch-preview');
+        const colorLabel = document.getElementById('color-label');
+        const bebidaSelect = document.getElementById('bebida');
+        const bebidaOtraWrapper = document.getElementById('bebida-otra-wrapper');
+        const bebidaOtraInput = document.getElementById('bebida-otra');
+        const ciudadInput = document.getElementById('ciudad');
+        const submitBtn = document.getElementById('submit-btn');
+        const submitBtnText = document.getElementById('submit-btn-text');
+        const submitBtnIcon = document.getElementById('submit-btn-icon');
+
+        // Tarjeta VIP y Tematización
+        const ambientGlow1 = document.getElementById('ambient-glow-1');
+        const accentBar = document.getElementById('card-accent-bar');
+        const bgCircle = document.getElementById('card-bg-circle');
+        const cardBadge = document.getElementById('card-badge');
+        const cardAvatarRing = document.getElementById('card-avatar-ring');
+        const cardAvatarImg = document.getElementById('card-avatar-img');
+        const cardAvatarEmoji = document.getElementById('card-avatar-emoji');
+        const cardNombre = document.getElementById('card-nombre');
+        const cardApellidos = document.getElementById('card-apellidos');
+        const cardBebida = document.getElementById('card-bebida');
+        const cardCiudad = document.getElementById('card-ciudad');
+        const cardColorDot = document.getElementById('card-color-dot');
+        const cardColorName = document.getElementById('card-color-name');
+        const downloadBtn = document.getElementById('download-btn');
+        const copyBtn = document.getElementById('copy-btn');
+
+        // Modales y Notificaciones
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+        const toastText = document.getElementById('toast-text');
+        const successModal = document.getElementById('success-modal');
+        const modalGuestName = document.getElementById('modal-guest-name');
+        const modalDownloadBtn = document.getElementById('modal-download-btn');
+        const modalWhatsappBtn = document.getElementById('modal-whatsapp-btn');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        // Panel Anfitrión
+        const guestsEmptyState = document.getElementById('guests-empty-state');
+        const guestsGrid = document.getElementById('guests-grid');
+        const exportCsvBtn = document.getElementById('export-csv-btn');
+        const downloadAllPhotosBtn = document.getElementById('download-all-photos-btn');
+
+        // Compartir, PIN, Eliminar y Sheets
+        const shareInviteBtn = document.getElementById('share-invite-btn');
+        const shareModal = document.getElementById('share-modal');
+        const publicUrlInput = document.getElementById('public-url-input');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const whatsappShareLink = document.getElementById('whatsapp-share-link');
+        const closeShareModalBtn = document.getElementById('close-share-modal-btn');
+
+        const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+        const deleteGuestNameSpan = document.getElementById('delete-guest-name');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+        const pinModal = document.getElementById('pin-modal');
+        const pinForm = document.getElementById('pin-form');
+        const pinInput = document.getElementById('pin-input');
+        const pinModalTitle = document.getElementById('pin-modal-title');
+        const pinModalDesc = document.getElementById('pin-modal-desc');
+        const pinSubmitBtn = document.getElementById('pin-submit-btn');
+        const pinCancelBtn = document.getElementById('pin-cancel-btn');
+        const changePinBtn = document.getElementById('change-pin-btn');
+
+        const sheetsConfigBtn = document.getElementById('sheets-config-btn');
+        const sheetsBtnLabel = document.getElementById('sheets-btn-label');
+        const sheetsModal = document.getElementById('sheets-modal');
+        const closeSheetsModalX = document.getElementById('close-sheets-modal-x');
+        const sheetsForm = document.getElementById('sheets-form');
+        const sheetsWebhookInput = document.getElementById('sheets-webhook-input');
+        const copyScriptBtn = document.getElementById('copy-script-btn');
+        const syncAllToSheetsBtn = document.getElementById('sync-all-to-sheets-btn');
+
+        // =========================================================================
+        // 2. UTILIDADES GENERALES
+        // =========================================================================
+        function showToast(text, icon = '✅') {
+            toastText.textContent = text;
+            toastIcon.textContent = icon;
+            toastMessage.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastMessage.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        function loadGuestsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_GUESTS_KEY);
+                guestsDataList = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                guestsDataList = [];
+            }
+        }
+
+        function saveGuestsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_GUESTS_KEY, JSON.stringify(guestsDataList));
+            } catch (e) {
+                console.warn('No se pudo guardar en almacenamiento local:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. NAVEGACIÓN, PIN DE ANFITRIÓN Y COMPARTIR ENLACE
+        // =========================================================================
+        function openHostPanel() {
+            hostView.classList.remove('hidden');
+            guestView.classList.add('hidden');
+            tabHostBtn.classList.add('bg-pink-600', 'text-white', 'shadow-md');
+            tabHostBtn.classList.remove('text-slate-400', 'hover:text-white');
+            tabGuestBtn.classList.remove('bg-pink-600', 'text-white', 'shadow-md');
+            tabGuestBtn.classList.add('text-slate-400', 'hover:text-white');
+        }
+
+        tabGuestBtn.addEventListener('click', () => {
+            guestView.classList.remove('hidden');
+            hostView.classList.add('hidden');
+            tabGuestBtn.classList.add('bg-pink-600', 'text-white', 'shadow-md');
+            tabGuestBtn.classList.remove('text-slate-400', 'hover:text-white');
+            tabHostBtn.classList.remove('bg-pink-600', 'text-white', 'shadow-md');
+            tabHostBtn.classList.add('text-slate-400', 'hover:text-white');
+        });
+
+        tabHostBtn.addEventListener('click', () => {
+            if (isHostUnlocked) {
+                openHostPanel();
+                return;
+            }
+            pinModalMode = 'unlock';
+            pinModalTitle.textContent = 'Acceso Panel Anfitrión';
+            pinModalDesc.innerHTML = 'Introduce el PIN de administrador (por defecto: <strong class="text-slate-200">2323</strong>)';
+            pinSubmitBtn.textContent = 'Entrar';
+            pinInput.value = '';
+            pinModal.classList.remove('hidden');
+            pinModal.classList.add('flex');
+            setTimeout(() => pinInput.focus(), 50);
+        });
+
+        changePinBtn.addEventListener('click', () => {
+            pinModalMode = 'change';
+            pinModalTitle.textContent = 'Cambiar PIN de Administrador';
+            pinModalDesc.textContent = 'Escribe un nuevo PIN numérico (mínimo 4 dígitos) para proteger el panel.';
+            pinSubmitBtn.textContent = 'Guardar PIN';
+            pinInput.value = '';
+            pinModal.classList.remove('hidden');
+            pinModal.classList.add('flex');
+            setTimeout(() => pinInput.focus(), 50);
+        });
+
+        pinCancelBtn.addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+            pinModal.classList.remove('flex');
+        });
+
+        pinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = pinInput.value.trim();
+
+            if (pinModalMode === 'unlock') {
+                if (entered === hostPin) {
+                    isHostUnlocked = true;
+                    document.getElementById('host-lock-icon').textContent = '👑';
+                    pinModal.classList.add('hidden');
+                    pinModal.classList.remove('flex');
+                    openHostPanel();
+                    showToast('Panel del Anfitrión desbloqueado', '👑');
+                } else {
+                    showToast('PIN incorrecto. Inténtalo de nuevo.', '🔒');
+                    pinInput.value = '';
+                    pinInput.focus();
+                }
+            } else if (pinModalMode === 'change') {
+                if (entered.length < 4) {
+                    showToast('El PIN debe tener al menos 4 dígitos', '⚠️');
+                    return;
+                }
+                hostPin = entered;
+                localStorage.setItem(STORAGE_PIN_KEY, entered);
+                pinModal.classList.add('hidden');
+                pinModal.classList.remove('flex');
+                showToast(`Nuevo PIN guardado (${entered})`, '🔑');
+            }
+        });
+
+        shareInviteBtn.addEventListener('click', () => {
+            const currentUrl = window.location.href;
+            publicUrlInput.value = currentUrl;
+            const shareText = encodeURIComponent(`🎉 ¡Estás invitado a mi cumpleaños! Rellena este formulario rápido para preparar tu bebida favorita, el juego interactivo y sacar tu Pase VIP:\n${currentUrl}`);
+            whatsappShareLink.href = `https://api.whatsapp.com/send?text=${shareText}`;
+
+            shareModal.classList.remove('hidden');
+            shareModal.classList.add('flex');
+        });
+
+        closeShareModalBtn.addEventListener('click', () => {
+            shareModal.classList.add('hidden');
+            shareModal.classList.remove('flex');
+        });
+
+        copyLinkBtn.addEventListener('click', () => {
+            publicUrlInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('¡Enlace público copiado! Compártelo en tu grupo', '🔗');
+            } catch (err) {
+                showToast('Selecciona el enlace y cópialo manualmente', '⚠️');
+            }
+        });
+
+        // =========================================================================
+        // 4. CONEXIÓN CON GOOGLE SHEETS (EXCEL ONLINE)
+        // =========================================================================
+        function updateSheetsButtonUI() {
+            if (googleSheetsWebhookUrl) {
+                sheetsBtnLabel.textContent = 'Google Sheets Conectado ✅';
+                sheetsConfigBtn.classList.remove('bg-teal-600', 'hover:bg-teal-500');
+                sheetsConfigBtn.classList.add('bg-emerald-700', 'hover:bg-emerald-600');
+            } else {
+                sheetsBtnLabel.textContent = 'Conectar Google Sheets';
+                sheetsConfigBtn.classList.add('bg-teal-600', 'hover:bg-teal-500');
+                sheetsConfigBtn.classList.remove('bg-emerald-700', 'hover:bg-emerald-600');
+            }
+        }
+        updateSheetsButtonUI();
+
+        async function sendGuestToGoogleSheets(guestObj) {
+            if (!googleSheetsWebhookUrl) return false;
+            try {
+                const payload = {
+                    fecha: new Date(guestObj.createdAt || Date.now()).toLocaleString('es-ES'),
+                    nombre: guestObj.nombre || '',
+                    apellidos: guestObj.apellidos || '',
+                    color: `${guestObj.colorNombre || ''} (${guestObj.colorHex || ''})`,
+                    mezcla: guestObj.bebida || '',
+                    ciudad: guestObj.ciudad || '',
+                    foto: guestObj.fotoBase64 ? 'Sí' : 'No'
+                };
+                await fetch(googleSheetsWebhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.error('Error enviando a Google Sheets:', err);
+                return false;
+            }
+        }
+
+        sheetsConfigBtn.addEventListener('click', () => {
+            sheetsWebhookInput.value = googleSheetsWebhookUrl;
+            sheetsModal.classList.remove('hidden');
+            sheetsModal.classList.add('flex');
+        });
+
+        closeSheetsModalX.addEventListener('click', () => {
+            sheetsModal.classList.add('hidden');
+            sheetsModal.classList.remove('flex');
+        });
+
+        copyScriptBtn.addEventListener('click', () => {
+            const codeText = document.getElementById('apps-script-code').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = codeText;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('¡Código script copiado! Pégalo en tu Google Sheets', '📋');
+            } catch (e) {
+                showToast('Selecciona el código y cópialo manualmente', '⚠️');
+            }
+            document.body.removeChild(ta);
+        });
+
+        sheetsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const url = sheetsWebhookInput.value.trim();
+            googleSheetsWebhookUrl = url;
+            localStorage.setItem(STORAGE_SHEETS_KEY, url);
+            updateSheetsButtonUI();
+
+            sheetsModal.classList.add('hidden');
+            sheetsModal.classList.remove('flex');
+            showToast(url ? '¡Conectado con Google Sheets! Cada nuevo invitado irá a tu Excel.' : 'Conexión con Sheets desactivada', '📗');
+        });
+
+        syncAllToSheetsBtn.addEventListener('click', async () => {
+            const url = sheetsWebhookInput.value.trim() || googleSheetsWebhookUrl;
+            if (!url) {
+                showToast('Pega primero la URL de tu Google Sheets', '⚠️');
+                return;
+            }
+            googleSheetsWebhookUrl = url;
+            localStorage.setItem(STORAGE_SHEETS_KEY, url);
+            updateSheetsButtonUI();
+
+            if (guestsDataList.length === 0) {
+                showToast('No hay invitados registrados todavía para enviar', 'ℹ️');
+                return;
+            }
+
+            showToast(`Enviando ${guestsDataList.length} registros a Google Sheets...`, '⏳');
+            const ordered = [...guestsDataList].reverse();
+            for (const guest of ordered) {
+                await sendGuestToGoogleSheets(guest);
+            }
+            showToast(`¡${guestsDataList.length} registros enviados a tu hoja de cálculo!`, '📗');
+        });
+
+        // =========================================================================
+        // 5. ACTUALIZACIÓN EN VIVO DEL PASE VIP
+        // =========================================================================
+        nombreInput.addEventListener('input', (e) => {
+            cardNombre.textContent = e.target.value.trim() || 'Tu Nombre';
+        });
+
+        apellidosInput.addEventListener('input', (e) => {
+            cardApellidos.textContent = e.target.value.trim() || 'Tus Apellidos';
+        });
+
+        function compressImageToDataURL(file, maxSize = 220, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const width = img.width || 220;
+                        const height = img.height || 220;
+                        const minSide = Math.min(width, height);
+                        const sx = (width - minSide) / 2;
+                        const sy = (height - minSide) / 2;
+
+                        canvas.width = maxSize;
+                        canvas.height = maxSize;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxSize, maxSize);
+
+                        URL.revokeObjectURL(objectUrl);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    } catch (e) {
+                        URL.revokeObjectURL(objectUrl);
+                        reject(e);
+                    }
+                };
+                img.onerror = (err) => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(err);
+                };
+                img.src = objectUrl;
+            });
+        }
+
+        fotoInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            fileNameDisplay.textContent = `Procesando ${file.name}...`;
+            try {
+                compressedAvatarBase64 = await compressImageToDataURL(file, 220, 0.82);
+                fileNameDisplay.textContent = `✅ ${file.name} (Lista para el juego)`;
+
+                formAvatarPreview.src = compressedAvatarBase64;
+                formAvatarPreview.classList.remove('hidden');
+                formAvatarPlaceholder.classList.add('hidden');
+
+                cardAvatarImg.src = compressedAvatarBase64;
+                cardAvatarImg.classList.remove('hidden');
+                cardAvatarEmoji.classList.add('hidden');
+                showToast('¡Foto cargada en tu Pase VIP!', '📸');
+            } catch (err) {
+                console.error('Error al procesar foto:', err);
+                fileNameDisplay.textContent = '⚠️ Error con esta foto, elige otra (JPG/PNG)';
+                showToast('No se pudo leer esa imagen. Prueba con otra foto.', '⚠️');
+            }
+        });
+
+        function getClosestColorName(hex) {
+            const palette = [
+                { hex: '#ec4899', name: 'Rosa Fucsia' },
+                { hex: '#8b5cf6', name: 'Morado Neón' },
+                { hex: '#3b82f6', name: 'Azul Eléctrico' },
+                { hex: '#06b6d4', name: 'Turquesa' },
+                { hex: '#10b981', name: 'Verde Esmeralda' },
+                { hex: '#eab308', name: 'Amarillo Dorado' },
+                { hex: '#f97316', name: 'Naranja Vibrante' },
+                { hex: '#ef4444', name: 'Rojo Pasión' },
+                { hex: '#1e293b', name: 'Negro Elegante' },
+                { hex: '#f8fafc', name: 'Blanco Perla' }
+            ];
+            const exact = palette.find(p => p.hex.toLowerCase() === hex.toLowerCase());
+            if (exact) return exact.name;
+
+            const r1 = parseInt(hex.slice(1, 3), 16);
+            const g1 = parseInt(hex.slice(3, 5), 16);
+            const b1 = parseInt(hex.slice(5, 7), 16);
+
+            let closest = palette[0];
+            let minDist = Infinity;
+            for (const p of palette) {
+                const r2 = parseInt(p.hex.slice(1, 3), 16);
+                const g2 = parseInt(p.hex.slice(3, 5), 16);
+                const b2 = parseInt(p.hex.slice(5, 7), 16);
+                const dist = Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+                if (dist < minDist) {
+                    minDist = dist;
+                    closest = p;
+                }
+            }
+            return `${closest.name} (${hex.toUpperCase()})`;
+        }
+
+        function updateThemeColor(hexColor, name) {
+            currentColor = hexColor;
+            currentColorName = name;
+
+            colorLabel.textContent = name;
+            colorSwatchPreview.style.backgroundColor = hexColor;
+            cardColorName.textContent = name;
+            colorPicker.value = hexColor;
+
+            const isLightColor = hexColor.toLowerCase() === '#f8fafc' || hexColor.toLowerCase() === '#ffffff';
+            const badgeTextColor = isLightColor ? '#0f172a' : '#ffffff';
+
+            accentBar.style.backgroundColor = hexColor;
+            bgCircle.style.backgroundColor = hexColor;
+            cardBadge.style.backgroundColor = hexColor;
+            cardBadge.style.color = badgeTextColor;
+            cardAvatarRing.style.backgroundColor = hexColor;
+            cardColorDot.style.backgroundColor = hexColor;
+            ambientGlow1.style.backgroundColor = hexColor;
+            
+            submitBtn.style.backgroundColor = hexColor;
+            submitBtn.style.color = badgeTextColor;
+            submitBtn.style.boxShadow = `0 10px 25px -5px ${hexColor}80`;
+            modalDownloadBtn.style.backgroundColor = hexColor;
+            modalDownloadBtn.style.color = badgeTextColor;
+
+            colorSwatches.forEach(btn => {
+                if (btn.dataset.color.toLowerCase() === hexColor.toLowerCase()) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-offset-slate-900', 'ring-white');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-offset-slate-900', 'ring-white');
+                }
+            });
+        }
+
+        colorSwatches.forEach(btn => {
+            btn.addEventListener('click', () => {
+                updateThemeColor(btn.dataset.color, btn.dataset.name);
+            });
+        });
+
+        colorPicker.addEventListener('input', (e) => {
+            const hex = e.target.value;
+            updateThemeColor(hex, getClosestColorName(hex));
+        });
+
+        bebidaSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val === 'Otra') {
+                bebidaOtraWrapper.classList.remove('max-h-0', 'opacity-0');
+                bebidaOtraWrapper.classList.add('max-h-24', 'opacity-100');
+                bebidaOtraInput.required = true;
+                setTimeout(() => bebidaOtraInput.focus(), 100);
+                cardBebida.textContent = bebidaOtraInput.value.trim() || 'Tu mezcla personal...';
+            } else {
+                bebidaOtraWrapper.classList.add('max-h-0', 'opacity-0');
+                bebidaOtraWrapper.classList.remove('max-h-24', 'opacity-100');
+                bebidaOtraInput.required = false;
+                cardBebida.textContent = val;
+            }
+        });
+
+        bebidaOtraInput.addEventListener('input', (e) => {
+            cardBebida.textContent = e.target.value.trim() || 'Tu mezcla personal...';
+        });
+
+        ciudadInput.addEventListener('input', (e) => {
+            cardCiudad.textContent = e.target.value.trim() || 'Por elegir...';
+        });
+
+        function launchConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 110,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: [currentColor, '#ffffff', '#fbbf24', '#34d399']
+                });
+            }
+        }
+
+        // =========================================================================
+        // 6. ENVÍO DEL FORMULARIO Y RENDERIZADO DEL PANEL DEL ANFITRIÓN
+        // =========================================================================
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = nombreInput.value.trim();
+            const apellidos = apellidosInput.value.trim();
+            const bebida = bebidaSelect.value === 'Otra' ? bebidaOtraInput.value.trim() : bebidaSelect.value;
+            const ciudad = ciudadInput.value.trim();
+
+            if (!nombre || !apellidos || !bebida || !ciudad) {
+                showToast('Por favor, completa todos los campos obligatorios', '⚠️');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtnText.textContent = 'Guardando confirmación...';
+            submitBtnIcon.textContent = '⏳';
+
+            const newGuest = {
+                id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                nombre,
+                apellidos,
+                fotoBase64: compressedAvatarBase64 || '',
+                colorHex: currentColor,
+                colorNombre: currentColorName,
+                bebida,
+                ciudad,
+                createdAt: Date.now()
+            };
+
+            guestsDataList.unshift(newGuest);
+            saveGuestsToStorage();
+            renderHostDashboard();
+
+            if (googleSheetsWebhookUrl) {
+                await sendGuestToGoogleSheets(newGuest);
+            }
+
+            const waText = encodeURIComponent(
+                `🎉 *¡Asistencia confirmada al cumpleaños!* 🎉\n` +
+                `👤 *Nombre:* ${nombre} ${apellidos}\n` +
+                `🎨 *Color favorito:* ${currentColorName}\n` +
+                `🥤 *Mezcla favorita:* ${bebida}\n` +
+                `✈️ *Ciudad favorita:* ${ciudad}`
+            );
+            modalWhatsappBtn.href = `https://api.whatsapp.com/send?text=${waText}`;
+
+            modalGuestName.textContent = nombre;
+            document.getElementById('modal-color-dot').style.backgroundColor = currentColor;
+            document.getElementById('modal-color-name').textContent = currentColorName;
+            document.getElementById('modal-drink-name').textContent = bebida;
+            document.getElementById('modal-city-name').textContent = ciudad;
+
+            launchConfetti();
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+            showToast('¡Asistencia confirmada y guardada!', '🎉');
+
+            submitBtn.disabled = false;
+            submitBtnText.textContent = 'Confirmar Asistencia y Guardar Pase';
+            submitBtnIcon.textContent = '🚀';
+        });
+
+        modalCloseBtn.addEventListener('click', () => {
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+        });
+
+        function renderHostDashboard() {
+            const total = guestsDataList.length;
+            hostBadgeCount.textContent = total;
+            document.getElementById('stat-total-guests').textContent = total;
+
+            if (total === 0) {
+                guestsEmptyState.classList.remove('hidden');
+                guestsGrid.innerHTML = '';
+                document.getElementById('stat-top-drink').textContent = 'Sin datos aún';
+                document.getElementById('stat-top-city').textContent = 'Sin datos aún';
+                document.getElementById('drinks-summary-bar').classList.add('hidden');
+                return;
+            }
+
+            guestsEmptyState.classList.add('hidden');
+
+            const drinkCounts = {};
+            const cityCounts = {};
+
+            guestsDataList.forEach(g => {
+                if (g.bebida) {
+                    drinkCounts[g.bebida] = (drinkCounts[g.bebida] || 0) + 1;
+                }
+                if (g.ciudad) {
+                    const cleanCity = g.ciudad.trim();
+                    const key = cleanCity.toLowerCase();
+                    if (!cityCounts[key]) cityCounts[key] = { label: cleanCity, count: 0 };
+                    cityCounts[key].count += 1;
+                }
+            });
+
+            const sortedDrinks = Object.entries(drinkCounts).sort((a, b) => b[1] - a[1]);
+            if (sortedDrinks.length > 0) {
+                document.getElementById('stat-top-drink').textContent = `${sortedDrinks[0][0]} (${sortedDrinks[0][1]})`;
+                const summaryBar = document.getElementById('drinks-summary-bar');
+                const pillsContainer = document.getElementById('drinks-pills-container');
+                summaryBar.classList.remove('hidden');
+                pillsContainer.innerHTML = sortedDrinks.map(([drink, count]) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-slate-200">
+                        <span>🍹</span>
+                        <span class="font-medium">${escapeHTML(drink)}</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-pink-500/30 text-pink-300 font-bold">${count}</span>
+                    </span>
+                `).join('');
+            }
+
+            const sortedCities = Object.values(cityCounts).sort((a, b) => b.count - a.count);
+            if (sortedCities.length > 0) {
+                document.getElementById('stat-top-city').textContent = `${sortedCities[0].label} (${sortedCities[0].count})`;
+            }
+
+            guestsGrid.innerHTML = guestsDataList.map(guest => {
+                const avatarHtml = guest.fotoBase64 
+                    ? `<img src="${guest.fotoBase64}" alt="${escapeHTML(guest.nombre)}" class="w-full h-full object-cover">`
+                    : `<span class="text-2xl">🥳</span>`;
+                
+                const colorHex = guest.colorHex || '#ec4899';
+                const dateStr = guest.createdAt 
+                    ? new Date(guest.createdAt).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '';
+
+                return `
+                    <div class="relative bg-slate-800/60 border border-white/10 rounded-2xl p-5 flex flex-col justify-between hover:border-white/25 transition-all">
+                        <div class="absolute top-0 left-0 right-0 h-1.5 rounded-t-2xl" style="background-color: ${escapeHTML(colorHex)};"></div>
+                        
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4 pt-1">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-14 h-14 rounded-full p-0.5 flex-shrink-0" style="background-color: ${escapeHTML(colorHex)};">
+                                        <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 flex items-center justify-center">
+                                            ${avatarHtml}
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-display font-bold text-white text-base truncate">${escapeHTML(guest.nombre)} ${escapeHTML(guest.apellidos)}</h4>
+                                        <div class="flex items-center gap-1.5 mt-0.5">
+                                            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${escapeHTML(colorHex)};"></span>
+                                            <span class="text-xs text-slate-400 truncate">${escapeHTML(guest.colorNombre || 'Color')}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="button" data-delete-id="${guest.id}" data-delete-name="${escapeHTML(guest.nombre + ' ' + guest.apellidos)}"
+                                    class="delete-guest-btn p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer" title="Eliminar registro">
+                                    🗑️
+                                </button>
+                            </div>
+
+                            <div class="space-y-2 text-xs bg-slate-900/60 rounded-xl p-3 border border-white/5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-slate-400">🎨 Color:</span>
+                                    <span class="inline-flex items-center gap-1.5 font-semibold text-slate-200 truncate">
+                                        <span class="w-2.5 h-2.5 rounded-full border border-white/30 flex-shrink-0" style="background-color: ${escapeHTML(colorHex)};"></span>
+                                        <span class="truncate">${escapeHTML(guest.colorNombre || colorHex)}</span>
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-slate-400">🥤 Mezcla:</span>
+                                    <span class="font-semibold text-slate-200 text-right truncate">${escapeHTML(guest.bebida)}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-slate-400">✈️ Ciudad:</span>
+                                    <span class="font-semibold text-slate-200 text-right truncate">${escapeHTML(guest.ciudad)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2 flex items-center justify-between text-[11px] text-slate-500">
+                            <span>${guest.fotoBase64 ? '📸 Foto lista' : '⚠️ Sin foto'}</span>
+                            <span>${dateStr}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.delete-guest-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    guestIdToDelete = btn.dataset.deleteId;
+                    deleteGuestNameSpan.textContent = btn.dataset.deleteName;
+                    deleteConfirmModal.classList.remove('hidden');
+                    deleteConfirmModal.classList.add('flex');
+                });
+            });
+        }
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            guestIdToDelete = null;
+            deleteConfirmModal.classList.add('hidden');
+            deleteConfirmModal.classList.remove('flex');
+        });
+
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (!guestIdToDelete) return;
+            guestsDataList = guestsDataList.filter(g => g.id !== guestIdToDelete);
+            saveGuestsToStorage();
+            renderHostDashboard();
+            showToast('Invitado eliminado', '🗑️');
+            guestIdToDelete = null;
+            deleteConfirmModal.classList.add('hidden');
+            deleteConfirmModal.classList.remove('flex');
+        });
+
+        // =========================================================================
+        // 7. EXPORTACIONES Y DESCARGA DE PASE VIP
+        // =========================================================================
+        exportCsvBtn.addEventListener('click', () => {
+            if (guestsDataList.length === 0) {
+                showToast('No hay invitados para exportar todavía', '⚠️');
+                return;
+            }
+            const headers = ['Nombre', 'Apellidos', 'Color Favorito', 'Codigo HEX', 'Mezcla Favorita', 'Ciudad Favorita', 'Tiene Foto', 'Fecha Registro'];
+            const rows = guestsDataList.map(g => [
+                `"${(g.nombre || '').replace(/"/g, '""')}"`,
+                `"${(g.apellidos || '').replace(/"/g, '""')}"`,
+                `"${(g.colorNombre || '').replace(/"/g, '""')}"`,
+                `"${g.colorHex || ''}"`,
+                `"${(g.bebida || '').replace(/"/g, '""')}"`,
+                `"${(g.ciudad || '').replace(/"/g, '""')}"`,
+                g.fotoBase64 ? 'Si' : 'No',
+                `"${g.createdAt ? new Date(g.createdAt).toLocaleString('es-ES') : ''}"`
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Lista_Invitados_Cumpleanos.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('¡Lista exportada para Excel!', '📊');
+        });
+
+        downloadAllPhotosBtn.addEventListener('click', () => {
+            const withPhotos = guestsDataList.filter(g => g.fotoBase64);
+            if (withPhotos.length === 0) {
+                showToast('Ningún invitado ha subido foto todavía', '⚠️');
+                return;
+            }
+            showToast(`Descargando ${withPhotos.length} fotos...`, '🖼️');
+            withPhotos.forEach((guest, index) => {
+                setTimeout(() => {
+                    const link = document.createElement('a');
+                    const cleanName = `${guest.nombre}_${guest.apellidos}`.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]/g, '_');
+                    link.download = `Avatar_${cleanName}.jpg`;
+                    link.href = guest.fotoBase64;
+                    link.click();
+                }, index * 300);
+            });
+        });
+
+        async function downloadVIPCard() {
+            const cardElement = document.getElementById('vip-card');
+            showToast('Generando tu Pase VIP...', '⏳');
+            
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const canvas = await html2canvas(cardElement, {
+                    backgroundColor: '#0f172a',
+                    scale: 3,
+                    useCORS: true,
+                    logging: false,
+                    onclone: (clonedDoc) => {
+                        const clonedCard = clonedDoc.getElementById('vip-card');
+                        if (!clonedCard) return;
+
+                        clonedCard.style.width = '400px';
+                        clonedCard.style.maxWidth = '400px';
+                        clonedCard.style.borderRadius = '24px';
+
+                        const textIds = ['card-nombre', 'card-apellidos', 'card-bebida', 'card-ciudad'];
+                        textIds.forEach(id => {
+                            const el = clonedDoc.getElementById(id);
+                            if (el) {
+                                el.style.overflow = 'visible';
+                                el.style.textOverflow = 'clip';
+                                el.style.whiteSpace = 'normal';
+                                el.style.lineHeight = '1.35';
+                                el.style.paddingBottom = '2px';
+                            }
+                        });
+
+                        const pillIds = ['card-badge', 'card-color-name'];
+                        pillIds.forEach(id => {
+                            const el = clonedDoc.getElementById(id);
+                            if (el) {
+                                el.style.lineHeight = '1.2';
+                                el.style.transform = 'translateY(-1px)';
+                            }
+                        });
+
+                        const avatarEmoji = clonedDoc.getElementById('card-avatar-emoji');
+                        if (avatarEmoji) {
+                            avatarEmoji.style.lineHeight = '1';
+                            avatarEmoji.style.transform = 'translateY(-3px)';
+                        }
+                    }
+                });
+                const link = document.createElement('a');
+                const guestName = (nombreInput.value.trim() || 'Invitado').replace(/\s+/g, '_');
+                link.download = `Pase_VIP_${guestName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('¡Pase VIP descargado con calidad HD!', '🎉');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo generar la imagen. Haz captura de pantalla.', '⚠️');
+            }
+        }
+
+        downloadBtn.addEventListener('click', downloadVIPCard);
+        modalDownloadBtn.addEventListener('click', downloadVIPCard);
+
+        copyBtn.addEventListener('click', () => {
+            const nombre = nombreInput.value.trim() || 'Sin especificar';
+            const apellidos = apellidosInput.value.trim() || '';
+            const bebida = bebidaSelect.value === 'Otra' ? (bebidaOtraInput.value.trim() || 'Otra') : (bebidaSelect.value || 'Sin especificar');
+            const ciudad = ciudadInput.value.trim() || 'Sin especificar';
+            const tieneFoto = compressedAvatarBase64 ? '✅ Subida' : '❌ Pendiente';
+
+            const resumen = `🎉 *CONFIRMACIÓN CUMPLEAÑOS* 🎉\n` +
+                            `👤 *Invitado:* ${nombre} ${apellidos}\n` +
+                            `📸 *Foto juego:* ${tieneFoto}\n` +
+                            `🎨 *Color favorito:* ${currentColorName} (${currentColor.toUpperCase()})\n` +
+                            `🥤 *Mezcla favorita:* ${bebida}\n` +
+                            `✈️ *Ciudad para viajar:* ${ciudad}`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = resumen;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('¡Datos copiados! Listos para pegar en WhatsApp', '📋');
+            } catch (err) {
+                showToast('Error al copiar los datos', '⚠️');
+            }
+            document.body.removeChild(textArea);
+        });
+
+        // Arrancar aplicación
+        loadGuestsFromStorage();
+        renderHostDashboard();
+    </script>
+</body>
+</html>
