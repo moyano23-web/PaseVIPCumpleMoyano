@@ -183,10 +183,21 @@
                             class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 transition-all">
                     </div>
 
+                    <!-- Instagram opcional -->
+                    <div>
+                        <label for="instagram" class="block text-sm font-medium text-slate-300 mb-1.5">Tu Instagram <span class="text-xs text-slate-400 font-normal">(Opcional)</span></label>
+                        <div class="flex items-center rounded-xl bg-slate-800/80 border border-slate-700 focus-within:ring-2 focus-within:ring-pink-500 overflow-hidden">
+                            <span class="pl-4 text-pink-300 font-semibold" aria-hidden="true">@</span>
+                            <input type="text" id="instagram" name="instagram" maxlength="31" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="tu.usuario"
+                                class="w-full min-w-0 px-3 py-3 bg-transparent text-white placeholder-slate-500 focus:outline-none">
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1.5">Solo tu nombre de usuario. Se guardará en el registro privado del anfitrión, no en el pase.</p>
+                    </div>
+
                     <!-- Privacidad y consentimiento -->
                     <label class="flex items-start gap-3 text-xs text-slate-300 p-3 rounded-xl bg-slate-800/50">
                         <input type="checkbox" id="consent" required class="mt-1 accent-pink-500">
-                        <span>Acepto que el anfitrión guarde mi nombre, preferencias y, si la adjunto, mi foto para organizar el cumpleaños y sus juegos. Solo el anfitrión tendrá acceso a estos datos; puedo pedirle que los elimine. La foto es opcional.</span>
+                        <span>Acepto que el anfitrión guarde mi nombre, preferencias, Instagram (si lo facilito) y, si la adjunto, mi foto para organizar el cumpleaños y sus juegos. Solo el anfitrión tendrá acceso a estos datos; puedo pedirle que los elimine. La foto es opcional.</span>
                     </label>
                     <!-- Botón de Envío -->
                     <div class="pt-2">
@@ -216,7 +227,7 @@
                     </div>
 
                     <!-- TARJETA VIP (Capturable para descarga) -->
-                    <div id="vip-card" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border border-white/15 p-6 sm:p-7 shadow-2xl transition-all duration-300">
+                    <div id="vip-card" class="relative overflow-hidden rounded-3xl border p-6 sm:p-7 shadow-2xl transition-all duration-300" style="background-color:#ec4899;">
                         
                         <!-- Franja superior de color dinámico -->
                         <div id="card-accent-bar" class="absolute top-0 left-0 right-0 h-2.5 transition-colors duration-300" style="background-color: #ec4899;"></div>
@@ -440,6 +451,7 @@
         const bebidaOtraWrapper = document.getElementById('bebida-otra-wrapper');
         const bebidaOtraInput = document.getElementById('bebida-otra');
         const ciudadInput = document.getElementById('ciudad');
+        const instagramInput = document.getElementById('instagram');
         const submitBtn = document.getElementById('submit-btn');
         const submitBtnText = document.getElementById('submit-btn-text');
         const submitBtnIcon = document.getElementById('submit-btn-icon');
@@ -679,6 +691,37 @@
             return `${closest.name} (${hex.toUpperCase()})`;
         }
 
+        // Selecciona la tinta de mayor contraste según luminancia WCAG.
+        function contrastInk(hex) {
+            const rgb = hex.slice(1).match(/.{2}/g).map(x => parseInt(x,16)/255);
+            const l = rgb.map(x => x <= 0.04045 ? x/12.92 : Math.pow((x+0.055)/1.055,2.4));
+            const lum = l[0]*0.2126 + l[1]*0.7152 + l[2]*0.0722;
+            return (lum+0.05)/0.05 >= 1.05/(lum+0.05) ? '#000000' : '#ffffff';
+        }
+        // Se aplica tanto a la tarjeta en pantalla como a la copia que exporta html2canvas.
+        function paintPass(card, hex) {
+            const ink = contrastInk(hex);
+            const panel = ink === '#ffffff' ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.07)';
+            const edge = ink === '#ffffff' ? 'rgba(255,255,255,0.38)' : 'rgba(0,0,0,0.25)';
+            card.style.backgroundColor = hex;
+            card.style.backgroundImage = 'none';
+            card.style.color = ink;
+            card.style.borderColor = edge;
+            card.querySelectorAll('p, span, h2').forEach(el => { el.style.color = ink; });
+            card.querySelectorAll('[class*="bg-white/5"], [class*="bg-slate-900/90"]').forEach(el => { el.style.backgroundColor = panel; el.style.borderColor = edge; });
+            card.querySelectorAll('[class*="border-dashed"]').forEach(el => { el.style.borderColor = edge; });
+            const badge = card.querySelector('#card-badge');
+            badge.style.backgroundColor = ink;
+            badge.querySelector('span').style.color = hex;
+            badge.style.color = hex;
+            card.querySelector('#card-accent-bar').style.backgroundColor = ink;
+            card.querySelector('#card-bg-circle').style.backgroundColor = ink;
+            card.querySelector('#card-bg-circle').style.opacity = '0.06';
+            card.querySelector('#card-avatar-ring').style.backgroundColor = ink;
+            card.querySelector('#card-color-dot').style.backgroundColor = hex;
+            card.querySelector('#card-color-dot').style.borderColor = ink;
+            card.querySelectorAll('svg rect').forEach(rect => rect.setAttribute('fill',ink));
+        }
         function updateThemeColor(hexColor, name) {
             currentColor = hexColor;
             currentColorName = name;
@@ -688,8 +731,7 @@
             cardColorName.textContent = name;
             colorPicker.value = hexColor;
 
-            const isLightColor = hexColor.toLowerCase() === '#f8fafc' || hexColor.toLowerCase() === '#ffffff';
-            const badgeTextColor = isLightColor ? '#0f172a' : '#ffffff';
+            const badgeTextColor = contrastInk(hexColor);
 
             accentBar.style.backgroundColor = hexColor;
             bgCircle.style.backgroundColor = hexColor;
@@ -698,6 +740,7 @@
             cardAvatarRing.style.backgroundColor = hexColor;
             cardColorDot.style.backgroundColor = hexColor;
             ambientGlow1.style.backgroundColor = hexColor;
+            paintPass(document.getElementById('vip-card'), hexColor);
             
             submitBtn.style.backgroundColor = hexColor;
             submitBtn.style.color = badgeTextColor;
@@ -770,6 +813,12 @@
             const apellidos = apellidosInput.value.trim();
             const bebida = bebidaSelect.value === 'Otra' ? bebidaOtraInput.value.trim() : bebidaSelect.value;
             const ciudad = ciudadInput.value.trim();
+            const handle = instagramInput.value.trim().replace(/^@/,'');
+            if (handle && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
+                showToast('Introduce un usuario de Instagram válido, sin enlaces ni espacios.', '⚠️');
+                instagramInput.focus(); return;
+            }
+            const instagram = handle ? '@'+handle : '';
 
             if (!nombre || !apellidos || !bebida || !ciudad) {
                 showToast('Por favor, completa todos los campos obligatorios', '⚠️');
@@ -795,12 +844,21 @@
                 colorHex: currentColor,
                 colorNombre: currentColorName,
                 bebida,
-                ciudad
+                ciudad,
+                instagram
             };
 
             const signature = JSON.stringify(newGuest);
             if (!pendingSubmission || pendingSubmission.signature !== signature) pendingSubmission = {signature, id: randomId()};
             newGuest.id = pendingSubmission.id;
+            // Un servidor antiguo no guarda Instagram: no confirmar un envío que perdería ese dato.
+            if (instagram && !(await queryStatus({instagram:'1'}))) {
+                showToast('Instagram aún no está disponible. Inténtalo más tarde o déjalo vacío para confirmar.', '⚠️');
+                submitBtn.disabled = false;
+                submitBtnText.textContent = 'Confirmar Asistencia y Guardar Pase';
+                submitBtnIcon.textContent = '🚀';
+                return;
+            }
             let saved = false;
             try { saved = await sendAndVerify(newGuest); } catch (_) {}
             if (!saved) {
@@ -846,6 +904,7 @@
 
         async function downloadVIPCard() {
             const cardElement = document.getElementById('vip-card');
+            const exportColor = currentColor;
             showToast('Generando tu Pase VIP...', '⏳');
             
             try {
@@ -854,7 +913,7 @@
                 }
 
                 const canvas = await html2canvas(cardElement, {
-                    backgroundColor: '#0f172a',
+                    backgroundColor: exportColor,
                     scale: 3,
                     useCORS: true,
                     logging: false,
@@ -865,6 +924,7 @@
                         clonedCard.style.width = '400px';
                         clonedCard.style.maxWidth = '400px';
                         clonedCard.style.borderRadius = '24px';
+                        paintPass(clonedCard, exportColor);
 
                         const textIds = ['card-nombre', 'card-apellidos', 'card-bebida', 'card-ciudad'];
                         textIds.forEach(id => {
@@ -937,6 +997,7 @@
         });
 
         // Arrancar aplicación
+        updateThemeColor(currentColor, currentColorName);
         checkConnection();
     </script>
 </body>
