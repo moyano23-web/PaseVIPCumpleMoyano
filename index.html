@@ -3,7 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>¡Mi Cumpleaños! - Registro VIP</title>
+    <title>Estás en la lista VIP de Moyano</title>
+    <meta name="description" content="Una fiesta, tus amigos y una noche inolvidable. Confirma tu asistencia y consigue tu pase personalizado.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Estás en la lista VIP de Moyano">
+    <meta property="og:description" content="Una fiesta, tus amigos y una noche inolvidable. Confirma tu asistencia y consigue tu pase personalizado.">
+    <meta property="og:url" content="https://moyano23-web.github.io/PaseVIPCumpleMoyano/">
+    <meta property="og:image" content="https://moyano23-web.github.io/PaseVIPCumpleMoyano/portada-vip.png">
+    <meta property="og:image:secure_url" content="https://moyano23-web.github.io/PaseVIPCumpleMoyano/portada-vip.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Invitación exclusiva, VIP Cumple Moyano. Consigue tu pase.">
+    <meta property="og:locale" content="es_ES">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+    #vip-welcome{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 75% 85%,#371450,transparent 58%),radial-gradient(ellipse at 20% 5%,#321445,transparent 55%),#100b20;color:#fff4d8;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;text-align:center}
+    #vip-welcome[hidden]{display:none}
+    .welcome-ticket{position:relative;width:min(560px,100%);padding:clamp(22px,6vw,48px) 18px;border:1px solid #d5b36c;border-radius:20px;box-shadow:0 0 48px #aa66e32a,inset 0 0 0 6px #ffffff08;animation:vip-arrive .85s both;background:#170e27c9}
+    .welcome-ticket:before{content:"";position:absolute;inset:8px;border:1px solid #d5b36c44;border-radius:14px;pointer-events:none}
+    .welcome-eyebrow{font-size:clamp(10px,2.4vw,14px);letter-spacing:.23em;font-weight:600;color:#f0d494;animation:vip-rise .75s .2s both}
+    .welcome-vip{display:block;font-family:Outfit,system-ui,sans-serif;font-size:clamp(90px,22vw,170px);font-weight:800;line-height:1;letter-spacing:.06em;margin:12px 0;background:linear-gradient(112deg,#9b702a 12%,#f7dc9e 42%,#fff5cd 49%,#bb8a35 64%,#f4d791 84%);background-size:230% 100%;color:#eac67e;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:vip-rise .8s .4s both,vip-shine 2.8s 1.1s infinite}
+    .welcome-title{font-family:Outfit,system-ui,sans-serif;font-weight:700;letter-spacing:.13em;font-size:clamp(18px,5vw,29px);animation:vip-rise .8s .65s both}
+    .welcome-sub{margin:14px auto 22px;max-width:320px;font-size:14px;color:#e4d7ed;animation:vip-rise .8s .8s both}
+    #vip-enter{position:relative;background:linear-gradient(110deg,#c59b4f,#f4dea0);color:#21132b;border-radius:999px;padding:14px 26px;font-size:14px;font-weight:800;cursor:pointer;animation:vip-rise .8s .95s both;box-shadow:0 8px 26px #cfab5440}
+    #vip-enter:focus-visible{outline:3px solid white;outline-offset:4px}
+    .welcome-star{position:absolute;color:#e9c47d;font-size:28px;animation:vip-twinkle 2.4s infinite alternate;pointer-events:none}
+    #vip-welcome.vip-exit{animation:vip-exit .48s both}
+    @keyframes vip-arrive{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+    @keyframes vip-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes vip-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    @keyframes vip-twinkle{from{opacity:.35;transform:scale(.7)}to{opacity:1;transform:scale(1.12)}}
+    @keyframes vip-exit{to{opacity:0;transform:scale(1.015)}}
+    @media(prefers-reduced-motion:reduce){#vip-welcome,#vip-welcome *{animation:none!important;transition:none!important}}
+    </style>
     <script src="config.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -28,6 +61,44 @@
     </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-pink-500 selection:text-white overflow-x-hidden">
+
+    <!-- Entrada cinematográfica; no bloquea la web si JavaScript no está disponible -->
+    <div id="vip-welcome" role="dialog" aria-modal="true" aria-labelledby="vip-welcome-title" hidden>
+      <div class="welcome-ticket">
+        <span class="welcome-star" aria-hidden="true" style="left:7%;top:12%">✦</span>
+        <span class="welcome-star" aria-hidden="true" style="right:8%;top:20%;animation-delay:.7s">✧</span>
+        <span class="welcome-star" aria-hidden="true" style="left:10%;bottom:18%;animation-delay:1.1s">✧</span>
+        <span class="welcome-star" aria-hidden="true" style="right:8%;bottom:14%;animation-delay:.3s">✦</span>
+        <p class="welcome-eyebrow">INVITACIÓN EXCLUSIVA</p>
+        <span class="welcome-vip" aria-hidden="true">VIP</span>
+        <h2 class="welcome-title" id="vip-welcome-title">CUMPLE MOYANO</h2>
+        <p class="welcome-sub">Estás en la lista. Consigue tu pase personalizado y prepárate para una noche inolvidable.</p>
+        <button id="vip-enter" type="button">ENTRAR Y CONSEGUIR MI PASE</button>
+      </div>
+    </div>
+    <script>
+    (() => {
+      const intro=document.getElementById('vip-welcome'), enter=document.getElementById('vip-enter');
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let seen=false;
+      try{seen=sessionStorage.getItem('vipWelcomeSeen')==='1';}catch(_){}
+      if(seen)return;
+      intro.hidden=false;
+      const previousOverflow=document.body.style.overflow;
+      document.body.style.overflow='hidden';
+      function leave(){
+        if(intro.hidden||intro.classList.contains('vip-exit'))return;
+        try{sessionStorage.setItem('vipWelcomeSeen','1');}catch(_){}
+        if(!reduced&&typeof confetti==='function')confetti({particleCount:80,spread:72,origin:{y:.63},colors:['#d5b36c','#f5e1a3','#ffffff','#a974e8'],disableForReducedMotion:true,zIndex:110});
+        intro.classList.add('vip-exit');
+        const done=()=>{intro.hidden=true;document.body.style.overflow=previousOverflow;document.getElementById('tab-guest-btn')?.focus({preventScroll:true});};
+        if(reduced)done();else setTimeout(done,500);
+      }
+      enter.addEventListener('click',leave);
+      intro.addEventListener('keydown',e=>{if(e.key==='Escape')leave();if(e.key==='Tab'){e.preventDefault();enter.focus();}});
+      enter.focus({preventScroll:true});
+    })();
+    </script>
 
     <!-- Fondo decorativo con luces ambientales -->
     <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
