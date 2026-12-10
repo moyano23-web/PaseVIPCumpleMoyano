@@ -1,6 +1,6 @@
 // Pase VIP: servidor de registro. Copiar en un proyecto nuevo de Apps Script.
 // Ejecutar prepararRegistro una vez desde el editor. No compartir la hoja ni la carpeta.
-const CABECERAS = ['ID', 'Fecha', 'Nombre', 'Apellidos', 'Color', 'HEX', 'Mezcla', 'Ciudad', 'Foto privada'];
+const CABECERAS = ['ID', 'Fecha', 'Nombre', 'Apellidos', 'Color', 'HEX', 'Mezcla', 'Ciudad', 'Foto privada', 'Instagram'];
 function prepararRegistro() {
   const p = PropertiesService.getScriptProperties();
   let sheetId = p.getProperty('SHEET_ID'), folderId = p.getProperty('FOLDER_ID');
@@ -26,6 +26,7 @@ function prepararRegistro() {
     folderId = DriveApp.createFolder('Pase VIP Cumple Moyano - Fotos privadas').getId();
     p.setProperty('FOLDER_ID',folderId);
   }
+  asegurarInstagram_(getSheet_());
   console.log('PANEL PRIVADO: https://docs.google.com/spreadsheets/d/' + sheetId + '/edit');
   console.log('FOTOS PRIVADAS: https://drive.google.com/drive/folders/' + folderId);
 }
@@ -33,6 +34,22 @@ function getSheet_() {
   const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
   if (!id) throw new Error('Registro sin configurar');
   return SpreadsheetApp.openById(id).getSheetByName('Invitados');
+}
+// Añade la columna J sin borrar ni desplazar los registros existentes.
+function asegurarInstagram_(sh) {
+  if (sh.getMaxColumns() < 10) sh.insertColumnsAfter(sh.getMaxColumns(), 10-sh.getMaxColumns());
+  const cell=sh.getRange(1,10);
+  const title=String(cell.getValue()).trim();
+  if (title && title !== 'Instagram') throw new Error('La columna J ya tiene otra cabecera; revisar antes de migrar');
+  if (!title) cell.setValue('Instagram').setFontWeight('bold').setBackground('#312e81').setFontColor('#ffffff');
+  sh.setColumnWidth(10,180);
+}
+function instagram_(v) {
+  if (v === undefined || v === null || v === '') return '';
+  if (typeof v !== 'string') throw new Error('Instagram inválido');
+  const name=v.trim().replace(/^@/,'');
+  if(!/^[A-Za-z0-9._]{1,30}$/.test(name)) throw new Error('Instagram inválido');
+  return '@'+name;
 }
 function validId_(id) { return typeof id === 'string' && /^[a-f0-9]{32}$/.test(id); }
 function existing_(sh,id) {
@@ -52,6 +69,7 @@ function doGet(e) {
   let result = {ok:false};
   try {
     if (q.health === '1') result = {ok:!!getSheet_() && !!PropertiesService.getScriptProperties().getProperty('FOLDER_ID')};
+    else if (q.instagram === '1') result = {ok: getSheet_().getMaxColumns() >= 10 && getSheet_().getRange(1,10).getValue() === 'Instagram'};
     else if (validId_(q.receipt)) result = {ok:existing_(getSheet_(),q.receipt)};
   } catch(err) { result={ok:false}; }
   // Solo devuelve un booleano, nunca nombres, fotos ni otros datos de invitados.
@@ -68,11 +86,13 @@ function doPost(e) {
     const d = JSON.parse(raw);
     if (!validId_(d.id) || d.consent !== true || !/^#[0-9a-f]{6}$/i.test(d.colorHex || '')) return json_({ok:false});
     const values=[text_(d.nombre,80),text_(d.apellidos,120),text_(d.colorNombre,100),d.colorHex,text_(d.bebida,120),text_(d.ciudad,120)];
+    const instagram=instagram_(d.instagram);
     const image=d.fotoBase64 || '';
     if (typeof image !== 'string' || (image && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image))) return json_({ok:false});
     lock=LockService.getScriptLock();
     lock.waitLock(20000);
     const sh=getSheet_();
+    asegurarInstagram_(sh);
     if(existing_(sh,d.id)) return json_({ok:true});
     let url='';
     if(image){
@@ -82,7 +102,7 @@ function doPost(e) {
       photo=folder.createFile(Utilities.newBlob(bytes,'image/jpeg','Avatar_'+d.id+'.jpg'));
       url=photo.getUrl();
     }
-    sh.appendRow([d.id,new Date(),...values.map(cell_),url]);
+    sh.appendRow([d.id,new Date(),...values.map(cell_),url,cell_(instagram)]);
     SpreadsheetApp.flush();
     photo=null;
     return json_({ok:true});
