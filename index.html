@@ -691,26 +691,46 @@
             cardApellidos.textContent = e.target.value.trim() || 'Tus Apellidos';
         });
 
-        function compressImageToDataURL(file, maxSize = 220, quality = 0.82) {
+        function jpegBytes(dataUrl) {
+            if (!dataUrl) return 0;
+            const base64 = dataUrl.split(',')[1] || '';
+            return Math.floor(base64.length * 3 / 4) - (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0);
+        }
+
+        function compressImageToDataURL(file, maxSize = 600, quality = 0.92) {
             return new Promise((resolve, reject) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
                 img.onload = () => {
                     try {
                         const canvas = document.createElement('canvas');
-                        const width = img.width || 220;
-                        const height = img.height || 220;
+                        const width = img.naturalWidth || img.width;
+                        const height = img.naturalHeight || img.height;
+                        if (!width || !height) throw new Error('Imagen sin dimensiones válidas');
                         const minSide = Math.min(width, height);
                         const sx = (width - minSide) / 2;
                         const sy = (height - minSide) / 2;
 
-                        canvas.width = maxSize;
-                        canvas.height = maxSize;
+                        const size = Math.min(maxSize, minSide);
+                        canvas.width = size;
+                        canvas.height = size;
                         const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxSize, maxSize);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, size, size);
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
+                        // Conserva la resolución y ajusta solo la compresión si supera el límite.
+                        let jpeg = canvas.toDataURL('image/jpeg', quality);
+                        let q = quality;
+                        while (jpegBytes(jpeg) > 500000 && q > 0.5) {
+                            q = Math.max(0.5, q - 0.07);
+                            jpeg = canvas.toDataURL('image/jpeg', q);
+                        }
+                        if (jpegBytes(jpeg) > 500000) throw new Error('La foto supera el límite de almacenamiento');
                         URL.revokeObjectURL(objectUrl);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        resolve(jpeg);
                     } catch (e) {
                         URL.revokeObjectURL(objectUrl);
                         reject(e);
@@ -737,7 +757,7 @@
             cardAvatarEmoji.classList.remove('hidden');
             fileNameDisplay.textContent = `Procesando ${file.name}...`;
             try {
-                compressedAvatarBase64 = await compressImageToDataURL(file, 220, 0.82);
+                compressedAvatarBase64 = await compressImageToDataURL(file, 600, 0.92);
                 fileNameDisplay.textContent = `✅ ${file.name} (Lista para el juego)`;
 
                 formAvatarPreview.src = compressedAvatarBase64;
@@ -955,6 +975,14 @@
                 showToast('Instagram aún no está disponible. Inténtalo más tarde o déjalo vacío para confirmar.', '⚠️');
                 submitBtn.disabled = false;
                 submitBtnText.textContent = 'Confirmar Asistencia y Guardar Pase';
+                submitBtnIcon.textContent = '🚀';
+                return;
+            }
+            // No envía una foto que exceda el límite de una implementación anterior.
+            if (jpegBytes(newGuest.fotoBase64) > 125000 && !(await queryStatus({photoHD:'1'}))) {
+                showToast('El servidor de fotos HD todavía no está disponible. Conserva tus datos y vuelve a intentarlo.', '⚠️');
+                submitBtn.disabled = false;
+                submitBtnText.textContent = 'Reintentar confirmación';
                 submitBtnIcon.textContent = '🚀';
                 return;
             }
