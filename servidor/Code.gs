@@ -69,6 +69,7 @@ function doGet(e) {
   let result = {ok:false};
   try {
     if (q.health === '1') result = {ok:!!getSheet_() && !!PropertiesService.getScriptProperties().getProperty('FOLDER_ID')};
+    else if (q.photoHD === '1') result = {ok:!!getSheet_() && !!PropertiesService.getScriptProperties().getProperty('FOLDER_ID')};
     else if (q.instagram === '1') result = {ok: getSheet_().getMaxColumns() >= 10 && getSheet_().getRange(1,10).getValue() === 'Instagram'};
     else if (validId_(q.receipt)) result = {ok:existing_(getSheet_(),q.receipt)};
   } catch(err) { result={ok:false}; }
@@ -82,7 +83,7 @@ function doPost(e) {
   let lock, photo;
   try {
     const raw = e && e.postData && e.postData.contents;
-    if (!raw || raw.length > 180000) return json_({ok:false});
+    if (!raw || raw.length > 900000) return json_({ok:false});
     const d = JSON.parse(raw);
     if (!validId_(d.id) || d.consent !== true || !/^#[0-9a-f]{6}$/i.test(d.colorHex || '')) return json_({ok:false});
     const values=[text_(d.nombre,80),text_(d.apellidos,120),text_(d.colorNombre,100),d.colorHex,text_(d.bebida,120),text_(d.ciudad,120)];
@@ -97,7 +98,7 @@ function doPost(e) {
     let url='';
     if(image){
       const bytes=Utilities.base64Decode(image.split(',')[1]);
-      if(bytes.length>125000 || bytes.length<4 || (bytes[0]&255)!==255 || (bytes[1]&255)!==216) return json_({ok:false});
+      if(bytes.length>500000 || bytes.length<4 || (bytes[0]&255)!==255 || (bytes[1]&255)!==216) return json_({ok:false});
       const folder=DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('FOLDER_ID'));
       photo=folder.createFile(Utilities.newBlob(bytes,'image/jpeg','Avatar_'+d.id+'.jpg'));
       url=photo.getUrl();
