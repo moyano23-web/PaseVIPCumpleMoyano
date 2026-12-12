@@ -46,6 +46,7 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <!-- html2canvas para descargar el Pase VIP como imagen -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 
     <script>
         tailwind.config = {
@@ -356,14 +357,21 @@
                             </div>
                         </div>
 
-                        <!-- Pie del Ticket con Código de Barras Simulado -->
+                        <!-- QR real: solo aparece tras el registro verificado -->
+                        <div id="pass-qr-area" class="hidden flex-col items-center gap-2 mb-5 text-center">
+                            <div class="bg-white p-2 rounded-xl inline-flex">
+                                <img id="pass-qr" width="160" height="160" alt="Código QR personal de acceso" style="image-rendering:pixelated;width:160px;height:160px;">
+                            </div>
+                            <p id="pass-code" class="text-[11px] font-mono break-all"></p>
+                        </div>
+                        <!-- Pie del Ticket -->
                         <div class="pt-4 border-t border-dashed border-white/15 flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 leading-normal">ACCESO VERIFICADO</p>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 leading-normal"> <span id="pass-access-label">PASE DE MUESTRA</span></p>
                                 <p class="text-xs font-medium text-slate-200 leading-normal mt-0.5">Juego Interactivo + Barra</p>
                             </div>
                             <!-- Código de barras decorativo SVG -->
-                            <div class="opacity-60 flex-shrink-0">
+                            <div id="decorative-barcode" class="hidden opacity-60 flex-shrink-0" aria-hidden="true">
                                 <svg width="90" height="28" viewBox="0 0 90 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <rect x="0" width="3" height="28" fill="white"/>
                                     <rect x="6" width="1" height="28" fill="white"/>
@@ -387,6 +395,11 @@
                         </div>
                     </div>
 
+                    <div class="mt-4 hidden gap-3 flex-col" id="pass-actions">
+                        <button type="button" id="share-pass-btn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Compartir pase por WhatsApp</button>
+                        <button type="button" id="wallet-pass-btn" class="w-full py-3 px-4 rounded-xl bg-black border border-white/20 text-white font-semibold">Guardar en Google Wallet (desde imagen)</button>
+                        <p class="text-xs text-slate-400 text-center">Tu QR es personal: comparte tu pase solo con el anfitrión o alguien de confianza.</p>
+                    </div>
                     <!-- Botones de Acción del Pase (Descarga y Copiar) -->
                     <div class="mt-4 grid grid-cols-2 gap-3">
                         <button type="button" id="download-btn"
@@ -447,8 +460,12 @@
                 </button>
                 <a id="modal-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5">
                     <span>💬</span>
-                    <span>Avisar por WhatsApp</span>
+                    <span>Avisar por WhatsApp (texto)</span>
                 </a>
+            </div>
+            <div class="grid gap-2 mt-3">
+                <button type="button" id="modal-share-pass-btn" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm">Compartir imagen del pase por WhatsApp</button>
+                <button type="button" id="modal-wallet-pass-btn" class="w-full py-3 rounded-xl bg-black border border-white/20 text-white font-semibold text-sm">Guardar en Google Wallet (desde imagen)</button>
             </div>
             <button type="button" id="modal-close-btn" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors cursor-pointer">
                 Cerrar ventana
@@ -456,6 +473,14 @@
         </div>
     </div>
 
+    <div id="pass-help" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/85" role="dialog" aria-modal="true" aria-labelledby="pass-help-title">
+      <div class="bg-slate-900 rounded-3xl border border-white/15 p-6 max-w-md w-full space-y-4">
+        <h2 id="pass-help-title" class="text-xl font-bold text-white">Guardar pase</h2>
+        <p id="pass-help-text" class="text-sm text-slate-300 whitespace-pre-line"></p>
+        <button id="pass-help-action" type="button" class="w-full py-3 rounded-xl bg-pink-600 text-white font-semibold">Descargar PNG</button>
+        <button id="pass-help-close" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-white">Cerrar</button>
+      </div>
+    </div>
     <!-- Modal para Compartir Enlace Público -->
     <div id="share-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
@@ -497,6 +522,9 @@
         let photoBusy = false;
         let pendingSubmission = null;
         let registered = false;
+        let confirmedGuest = null;
+        let passFile = null;
+        let passPromise = null;
 
         let currentColor = '#ec4899';
         let currentColorName = 'Rosa Fucsia';
@@ -941,6 +969,25 @@
                 return;
             }
             registered = true;
+            confirmedGuest = {...newGuest};
+            // Evita editar un pase ya confirmado y que el QR no coincida con los datos guardados.
+            Array.from(form.elements).forEach(el => { el.disabled = true; });
+            nombreInput.value = newGuest.nombre;
+            apellidosInput.value = newGuest.apellidos;
+            cardNombre.textContent = newGuest.nombre;
+            cardApellidos.textContent = newGuest.apellidos;
+            cardBebida.textContent = newGuest.bebida;
+            cardCiudad.textContent = newGuest.ciudad;
+            updateThemeColor(newGuest.colorHex, newGuest.colorNombre);
+            if (newGuest.fotoBase64) {
+                cardAvatarImg.src = newGuest.fotoBase64;
+                cardAvatarImg.classList.remove('hidden');
+                cardAvatarEmoji.classList.add('hidden');
+            } else {
+                cardAvatarImg.classList.add('hidden');
+                cardAvatarEmoji.classList.remove('hidden');
+            }
+            setupConfirmedPass();
             setStatus('Asistencia registrada correctamente', true);
 
             const waText = encodeURIComponent(
@@ -973,16 +1020,35 @@
             successModal.classList.remove('flex');
         });
 
-        async function downloadVIPCard() {
+        function setupConfirmedPass() {
+            document.getElementById('pass-access-label').textContent = 'ASISTENCIA CONFIRMADA';
+            const area=document.getElementById('pass-qr-area');
+            try {
+                const code = qrcode(0,'M');
+                code.addData(confirmedGuest.id);
+                code.make();
+                document.getElementById('pass-qr').src = code.createDataURL(8,32);
+                document.getElementById('pass-code').textContent = confirmedGuest.id;
+                area.classList.remove('hidden'); area.classList.add('flex');
+            } catch (err) {
+                console.error('Error QR',err);
+                document.getElementById('pass-qr').classList.add('hidden');
+                document.getElementById('pass-code').textContent = 'ID: '+confirmedGuest.id;
+                area.classList.remove('hidden'); area.classList.add('flex');
+            }
+            const actions=document.getElementById('pass-actions');
+            actions.classList.remove('hidden'); actions.classList.add('flex');
+            // Preparar el fichero antes del toque para conservar la activación del sistema al compartir.
+            getPassFile().catch(()=>{});
+        }
+        async function renderPassCanvas() {
             const cardElement = document.getElementById('vip-card');
             const exportColor = currentColor;
-            showToast('Generando tu Pase VIP...', '⏳');
-            
-            try {
-                if (document.fonts && document.fonts.ready) {
+            if (document.fonts && document.fonts.ready) {
                     await document.fonts.ready;
                 }
-
+                const qrImage=document.getElementById('pass-qr');
+                if(qrImage.getAttribute('src') && typeof qrImage.decode==='function') await qrImage.decode().catch(()=>{});
                 const canvas = await html2canvas(cardElement, {
                     backgroundColor: exportColor,
                     scale: 3,
@@ -1025,20 +1091,72 @@
                         }
                     }
                 });
-                const link = document.createElement('a');
-                const guestName = (nombreInput.value.trim() || 'Invitado').replace(/\s+/g, '_');
-                link.download = `Pase_VIP_${guestName}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                showToast('¡Pase VIP descargado con calidad HD!', '🎉');
-            } catch (err) {
-                console.error(err);
-                showToast('No se pudo generar la imagen. Haz captura de pantalla.', '⚠️');
-            }
+                return canvas;
         }
-
-        downloadBtn.addEventListener('click', downloadVIPCard);
-        modalDownloadBtn.addEventListener('click', downloadVIPCard);
+        async function getPassFile() {
+            if(passFile) return passFile;
+            if(passPromise) return passPromise;
+            passPromise=(async()=>{
+                const canvas=await renderPassCanvas();
+                const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG no disponible')),'image/png'));
+                const guest=(confirmedGuest?.nombre || nombreInput.value.trim() || 'Invitado').replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,60);
+                const file=new File([blob],'Pase_VIP_'+guest+'.png',{type:'image/png'});
+                if(confirmedGuest)passFile=file;
+                return file;
+            })();
+            try{return await passPromise;}finally{passPromise=null;}
+        }
+        function downloadFile(file) {
+            const url=URL.createObjectURL(file),link=document.createElement('a');
+            link.href=url;link.download=file.name;
+            document.body.appendChild(link);link.click();link.remove();
+            setTimeout(()=>URL.revokeObjectURL(url),60000);
+        }
+        async function downloadVIPCard() {
+            try{
+                if(!confirmedGuest){showToast('Confirma tu asistencia para guardar tu pase definitivo.', '⚠️');return;}
+                showToast('Generando tu Pase VIP...','⏳');
+                downloadFile(await getPassFile());
+                showToast('Pase VIP listo para guardar','🎉');
+            }catch(err){console.error(err);showToast('No se pudo generar el pase. Inténtalo otra vez.','⚠️');}
+        }
+        const passHelp=document.getElementById('pass-help');
+        const passHelpAction=document.getElementById('pass-help-action');
+        function showPassHelp(title,message,actionLabel,action){
+            document.getElementById('pass-help-title').textContent=title;
+            document.getElementById('pass-help-text').textContent=message;
+            passHelpAction.textContent=actionLabel;
+            passHelpAction.onclick=action;
+            passHelp.classList.remove('hidden');passHelp.classList.add('flex');
+            passHelpAction.focus();
+        }
+        document.getElementById('pass-help-close').addEventListener('click',()=>{passHelp.classList.add('hidden');passHelp.classList.remove('flex');});
+        function shareFallback(){
+            showPassHelp('Compartir el pase','Este navegador no permite enviar imágenes directamente. Guarda el PNG, abre WhatsApp y adjunta el archivo en el chat que elijas.','Descargar PNG',downloadVIPCard);
+        }
+        async function sharePreparedPass(){
+            const file=passFile;
+            if(!file || !navigator.share || !navigator.canShare || !navigator.canShare({files:[file]})){shareFallback();return;}
+            try{
+                await navigator.share({files:[file],title:'Mi Pase VIP de cumpleaños'});
+            }catch(err){if(err.name!=='AbortError')shareFallback();}
+        }
+        async function shareVIPPass(){
+            if(!confirmedGuest)return;
+            if(passFile){await sharePreparedPass();return;}
+            try{
+                await getPassFile();
+                showPassHelp('Pase listo para compartir','Pulsa el botón y elige WhatsApp en el menú de tu móvil.','Compartir imagen',sharePreparedPass);
+            }catch(err){shareFallback();}
+        }
+        async function walletVIPPass(){
+            if(!confirmedGuest)return;
+            showPassHelp('Guardar en Google Wallet','1. Descarga el pase PNG.\n2. Abre Google Wallet en Android.\n3. Pulsa Añadir a Wallet → Foto (o Todo lo demás, según tu versión).\n4. Selecciona la imagen del pase y revisa el QR antes de guardar.\n\nEs una importación manual: el aspecto puede cambiar y depende de la disponibilidad de esta opción en tu dispositivo.','Descargar pase con QR',downloadVIPCard);
+        }
+        downloadBtn.addEventListener('click',downloadVIPCard);
+        modalDownloadBtn.addEventListener('click',downloadVIPCard);
+        ['share-pass-btn','modal-share-pass-btn'].forEach(id=>document.getElementById(id).addEventListener('click',shareVIPPass));
+        ['wallet-pass-btn','modal-wallet-pass-btn'].forEach(id=>document.getElementById(id).addEventListener('click',walletVIPPass));
 
         copyBtn.addEventListener('click', () => {
             const nombre = nombreInput.value.trim() || 'Sin especificar';
